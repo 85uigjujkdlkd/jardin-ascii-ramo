@@ -1,0 +1,165 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const densityRamp = [
+  { char: ' ', range: '0–8%', role: 'Fondo nocturno limpio' },
+  { char: '.', range: '9–22%', role: 'Bordes sutiles y halo exterior' },
+  { char: ',', range: '23–34%', role: 'Sombras suaves del papel escarchado' },
+  { char: ':', range: '35–44%', role: 'Tallos interiores y profundidad' },
+  { char: ';', range: '45–54%', role: 'Pliegues medios del envoltorio' },
+  { char: '-', range: '55–63%', role: 'Transición de hojas y cinta' },
+  { char: '=', range: '64–72%', role: 'Cuerpo medio de los pétalos' },
+  { char: '+', range: '73–80%', role: 'Curvaturas iluminadas' },
+  { char: '*', range: '81–87%', role: 'Flores blancas y pétalos al caer' },
+  { char: '#', range: '88–93%', role: 'Bordes vibrantes de cada tulipán' },
+  { char: '%', range: '94–97%', role: 'Brillo satinado del lazo rosa' },
+  { char: '@', range: '98–100%', role: 'Máxima luminancia especular' },
+];
+---
+
+<Layout
+  title="Archivo Botánico — Jardín ASCII"
+  description="Escala tipográfica y notas de composición del estudio floral ASCII."
+>
+  <section class="archive-page">
+    <div class="archive-inner">
+      <p class="archive-eyebrow">Archivo Botánico</p>
+      <h1 class="archive-title">Escala de densidad tipográfica.</h1>
+      <p class="archive-lead">
+        La percepción de volumen nace al ordenar doce caracteres desde el vacío
+        hasta la máxima cobertura de tinta, conservando intacto el matiz original
+        de cada pétalo, hoja y pliegue del envoltorio.
+      </p>
+
+      <div class="ramp-grid">
+        {
+          densityRamp.map((item, idx) => (
+            <div class="ramp-card">
+              <div class="ramp-glyph">{item.char === ' ' ? '␣' : item.char}</div>
+              <div class="ramp-info">
+                <span class="ramp-idx">
+                  {String(idx + 1).padStart(2, '0')} · {item.range}
+                </span>
+                <p>{item.role}</p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="archive-back">
+        <a href="/" class="back-link">← Volver al ramo interactivo</a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .archive-page {
+    min-height: 100svh;
+    padding: clamp(6.5rem, 12vh, 8.5rem) clamp(1.25rem, 5vw, 4rem) 4rem;
+    background:
+      radial-gradient(circle at 80% 18%, rgba(233, 183, 52, 0.08), transparent 40%),
+      var(--bg);
+  }
+
+  .archive-inner {
+    max-width: 1020px;
+    margin: 0 auto;
+  }
+
+  .archive-eyebrow {
+    margin: 0 0 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--rose);
+  }
+
+  .archive-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    line-height: 1.08;
+  }
+
+  .archive-lead {
+    margin: 1.4rem 0 0;
+    max-width: 60ch;
+    font-size: 1.04rem;
+    line-height: 1.72;
+    color: var(--text-muted);
+  }
+
+  .ramp-grid {
+    margin-top: 3rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 0.9rem;
+  }
+
+  .ramp-card {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    padding: 1.15rem 1.25rem;
+    border-radius: 14px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+  }
+
+  .ramp-glyph {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: rgba(235, 115, 136, 0.08);
+    border: 1px solid rgba(235, 115, 136, 0.24);
+    font-family: var(--font-mono);
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #f6b4c2;
+  }
+
+  .ramp-idx {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+    margin-bottom: 0.25rem;
+  }
+
+  .ramp-info p {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+  }
+
+  .archive-back {
+    margin-top: 3.5rem;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.8rem 1.35rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text);
+    transition: border-color 180ms ease, background-color 180ms ease;
+  }
+
+  .back-link:hover {
+    border-color: var(--rose);
+    background: rgba(235, 115, 136, 0.08);
+  }
+</style>
