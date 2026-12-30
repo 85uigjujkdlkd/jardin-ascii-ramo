@@ -65,23 +65,23 @@ export function mountAsciiBouquet(
   scene.background = null;
 
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 45);
-  camera.position.set(0, 0.15, 9.6);
+  camera.position.set(0, 0.12, 9.6);
   camera.lookAt(0, 0.0, 0);
 
-  // Studio 3-point lighting with warm key & crisp rim to sculpt every tulip cup
-  const ambientLight = new THREE.HemisphereLight('#fff8f2', '#262b38', 1.05);
+  // Sculpted studio lighting with warm key, soft rose fill, and crisp back-rim
+  const ambientLight = new THREE.HemisphereLight('#fff8f0', '#1d222e', 0.92);
   scene.add(ambientLight);
 
-  const keyLight = new THREE.DirectionalLight('#fff5e6', 2.65);
-  keyLight.position.set(4.8, 6.2, 6.4);
+  const keyLight = new THREE.DirectionalLight('#fff4e4', 2.85);
+  keyLight.position.set(4.6, 6.4, 6.8);
   scene.add(keyLight);
 
-  const fillLight = new THREE.DirectionalLight('#ffdce8', 1.25);
-  fillLight.position.set(-5.0, 2.2, 4.8);
+  const fillLight = new THREE.DirectionalLight('#ffdce6', 1.15);
+  fillLight.position.set(-5.2, 2.0, 5.2);
   scene.add(fillLight);
 
-  const rimLight = new THREE.DirectionalLight('#d4ebff', 1.55);
-  rimLight.position.set(-1.8, 5.0, -6.0);
+  const rimLight = new THREE.DirectionalLight('#d8eeff', 1.45);
+  rimLight.position.set(-1.5, 5.2, -5.8);
   scene.add(rimLight);
 
   // Procedural 15-tulip 3D bouquet
@@ -91,7 +91,7 @@ export function mountAsciiBouquet(
   scene.add(bouquetPivot);
 
   // Independent falling petals (InstancedMesh)
-  const fallingPetals = createFallingPetalsSystem(32);
+  const fallingPetals = createFallingPetalsSystem(30);
   scene.add(fallingPetals.mesh);
 
   // Offscreen render target + fullscreen GPU ASCII post-processing pass
@@ -106,7 +106,7 @@ export function mountAsciiBouquet(
 
   const asciiAtlas = createAsciiAtlasTexture();
   const resolutionVec = new THREE.Vector2(1, 1);
-  const cellSizeVec = new THREE.Vector2(6, 7);
+  const cellSizeVec = new THREE.Vector2(5, 6);
   const asciiMaterial = createAsciiShaderMaterial(
     asciiAtlas.texture,
     asciiAtlas.charCount,
@@ -194,9 +194,9 @@ export function mountAsciiBouquet(
       bouquetPivot.scale.setScalar(0.98);
     }
 
-    // Fine ASCII micro-cells (~3.8-4.4 CSS px) for rich painterly petal detail
-    const cssCellW = width < 480 ? 3.5 : width < 900 ? 4.0 : 4.4;
-    const cssCellH = cssCellW * 1.18;
+    // Ultra-fine ASCII micro-cells (~3.2-3.8 CSS px) for photographic petal detail
+    const cssCellW = width < 480 ? 3.2 : width < 900 ? 3.5 : 3.8;
+    const cssCellH = cssCellW * 1.16;
 
     const physCellW = Math.max(4, Math.round(cssCellW * dpr));
     const physCellH = Math.max(5, Math.round(cssCellH * dpr));
