@@ -34,36 +34,72 @@ const FRAGMENT_SHADER = /* glsl */ `
     return mix(vec3(luma), color, amount);
   }
 
-  // ACES-like soft filmic tone curve followed by linear -> sRGB conversion
+  // Filmic tone curve + linear -> sRGB conversion preserving rich floral midtones & highlights
   vec3 linearToDisplaySrgb(vec3 linearColor) {
-    vec3 x = max(linearColor * 1.45, 0.0);
+    vec3 x = max(linearColor * 1.28, 0.0);
     vec3 mapped = (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14);
     return pow(clamp(mapped, 0.0, 1.0), vec3(1.0 / 2.2));
   }
 
-  // Subtle pastel rainbow halo behind the bouquet, rendered through the ASCII grid
-  vec3 computeAmbientArc(vec2 cellUv) {
+  // Crisp spectral rainbow arch behind the bouquet, quantized through the ASCII grid
+  vec3 computeRainbowArch(vec2 cellUv) {
     float aspect = uResolution.x / max(uResolution.y, 1.0);
-    vec2 centered = (cellUv - vec2(0.5, 0.46)) * vec2(aspect, 1.0);
+    vec2 centered = (cellUv - vec2(0.5, 0.45)) * vec2(aspect, 1.0);
     float dist = length(centered);
 
-    float radius = mix(0.32, 0.37, clamp(aspect - 0.55, 0.0, 1.0));
-    float bandWidth = 0.056;
-    float radialDelta = (dist - radius) / bandWidth;
-    float ringMask = exp(-radialDelta * radialDelta * 2.4);
+    float radius = mix(0.38, 0.435, clamp(aspect - 0.55, 0.0, 1.0));
+    float halfBand = 0.054;
+    float t = (dist - (radius - halfBand)) / (halfBand * 2.0);
+    if (t < 0.0 || t > 1.0) return vec3(0.0);
 
-    // Upper horseshoe arc fading softly near the sides
-    float upperFade = smoothstep(-0.08, 0.16, centered.y + 0.03);
+    // Smooth bell envelope across band thickness
+    float radialMask = sin(t * 3.14159265);
+    radialMask = pow(radialMask, 1.25);
 
-    float t = clamp((dist - (radius - bandWidth)) / (bandWidth * 2.0), 0.0, 1.0);
-    vec3 spectrum = vec3(
-      0.56 + 0.44 * cos(6.28318 * (t * 0.78 + 0.02)),
-      0.56 + 0.44 * cos(6.28318 * (t * 0.78 + 0.35)),
-      0.56 + 0.44 * cos(6.28318 * (t * 0.78 + 0.68))
-    );
+    // Upper horseshoe arch fading gracefully below the midline
+    float archMask = smoothstep(-0.10, 0.14, centered.y + 0.04);
 
-    float presence = 0.32 + 0.12 * sin(uScrollProgress * 3.14159);
-    return spectrum * ringMask * upperFade * presence;
+    // Authentic rainbow gradient: outer warm red/orange/yellow -> middle green/cyan -> inner blue/violet
+    vec3 cViolet = vec3(0.35, 0.25, 0.75);
+    vec3 cBlue   = vec3(0.18, 0.52, 0.92);
+    vec3 cGreen  = vec3(0.28, 0.78, 0.44);
+    vec3 cYellow = vec3(0.96, 0.84, 0.24);
+    vec3 cRed    = vec3(0.92, 0.36, 0.28);
+
+    vec3 spectrum = mix(cViolet, cBlue, smoothstep(0.0, 0.26, t));
+    spectrum = mix(spectrum, cGreen, smoothstep(0.26, 0.52, t));
+    spectrum = mix(spectrum, cYellow, smoothstep(0.52, 0.76, t));
+    spectrum = mix(spectrum, cRed, smoothstep(0.76, 1.0, t));
+
+    float strength = 0.78 + 0.08 * sin(uScrollProgress * 6.28318);
+    return spectrum * radialMask * archMask * strength;
+  }
+
+  // Crisp 4-point star sparkle rendered over high-luminance floral highlights
+  float computeStarGlint(vec2 cellIndex, vec2 localUv, vec2 fragCoord) {
+    // 4 delicate star anchors drifting softly over the upper-crown tulips
+    vec2 aspectScale = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
+    vec2 uv = fragCoord / uResolution;
+    float glint = 0.0;
+
+    vec2 stars[4];
+    stars[0] = vec2(0.455, 0.675);
+    stars[1] = vec2(0.515, 0.655);
+    stars[2] = vec2(0.565, 0.640);
+    stars[3] = vec2(0.545, 0.505);
+
+    for (int i = 0; i < 4; i++) {
+      float fi = float(i);
+      float pulse = uReducedMotion > 0.5
+        ? 0.82
+        : 0.45 + 0.55 * pow(0.5 + 0.5 * sin(uTime * (1.8 + fi * 0.43) + fi * 1.9), 2.0);
+      vec2 d = (uv - stars[i]) * aspectScale;
+      float horiz = exp(-abs(d.y) * 420.0) * exp(-abs(d.x) * 42.0);
+      float vert  = exp(-abs(d.x) * 420.0) * exp(-abs(d.y) * 42.0);
+      float core  = exp(-length(d) * 140.0);
+      glint = max(glint, (horiz + vert + core * 0.9) * pulse);
+    }
+    return clamp(glint, 0.0, 1.0);
   }
 
   void main() {
@@ -71,11 +107,10 @@ const FRAGMENT_SHADER = /* glsl */ `
     vec2 cellIndex = floor(fragCoord / uCellSize);
     vec2 localUv = fract(fragCoord / uCellSize);
 
-    // Center UV of the current ASCII cell in screen space
     vec2 cellCenterUv = (cellIndex + 0.5) * uCellSize / uResolution;
-    vec2 subStep = (uCellSize * 0.24) / uResolution;
+    vec2 subStep = (uCellSize * 0.22) / uResolution;
 
-    // 4-tap supersampling inside each cell for stable anti-aliased rotation
+    // 4-tap supersampling inside each micro-cell
     vec4 s0 = texture2D(tScene, clamp(cellCenterUv + vec2(-subStep.x, -subStep.y), 0.0, 1.0));
     vec4 s1 = texture2D(tScene, clamp(cellCenterUv + vec2( subStep.x, -subStep.y), 0.0, 1.0));
     vec4 s2 = texture2D(tScene, clamp(cellCenterUv + vec2(-subStep.x,  subStep.y), 0.0, 1.0));
@@ -93,27 +128,26 @@ const FRAGMENT_SHADER = /* glsl */ `
     float l3 = dot(s3.rgb, vec3(0.299, 0.587, 0.114));
     if (l3 > bestL) { peakRgb = s3.rgb; }
 
-    float sceneAlpha = mix(avgSample.a, maxAlpha, 0.45);
-    // Un-premultiply/preserve clean color and convert linear WebGLRenderTarget -> sRGB
-    vec3 linearSceneRgb = mix(avgSample.rgb, peakRgb, 0.35);
+    float sceneAlpha = mix(avgSample.a, maxAlpha, 0.42);
+    vec3 linearSceneRgb = mix(avgSample.rgb, peakRgb, 0.28);
     vec3 sceneSrgb = linearToDisplaySrgb(linearSceneRgb);
 
-    // Subtle ambient pastel rainbow arc behind the bouquet
-    vec3 arcSrgb = computeAmbientArc(cellCenterUv) * (1.0 - smoothstep(0.08, 0.45, sceneAlpha));
+    // Rainbow arch behind the bouquet
+    vec3 archSrgb = computeRainbowArch(cellCenterUv) * (1.0 - smoothstep(0.08, 0.42, sceneAlpha));
 
-    vec3 combinedRgb = clamp(sceneSrgb + arcSrgb, 0.0, 1.0);
+    vec3 combinedRgb = clamp(sceneSrgb + archSrgb, 0.0, 1.0);
     float luma = dot(combinedRgb, vec3(0.2126, 0.7152, 0.0722));
 
-    // Pure dark obsidian background where neither bouquet nor arc is present
-    if (luma < 0.035 && sceneAlpha < 0.06) {
+    // Pure black background
+    if (luma < 0.025 && sceneAlpha < 0.05) {
       gl_FragColor = vec4(uBgColor, 1.0);
       return;
     }
 
-    // Map perceptual sRGB luminance across the full 12-character ASCII density ramp
-    float shapedLuma = pow(clamp(luma * 1.08, 0.0, 1.0), 0.92);
+    // Map perceptual luminance across the 16-character ASCII density ramp
+    float shapedLuma = pow(clamp(luma * 1.06, 0.0, 1.0), 0.92);
     float rawIndex = floor(shapedLuma * (uCharCount - 1.0) + 0.5);
-    float minIndex = sceneAlpha > 0.10 ? 2.0 : 1.0;
+    float minIndex = sceneAlpha > 0.14 ? 2.0 : 1.0;
     float charIndex = clamp(max(rawIndex, minIndex), 0.0, uCharCount - 1.0);
 
     vec2 atlasUv = vec2(
@@ -122,26 +156,20 @@ const FRAGMENT_SHADER = /* glsl */ `
     );
     float glyphMask = texture2D(tAscii, atlasUv).r;
 
-    // Vibrant floral color preservation (pinks, golds, purples, greens, frosted silver)
-    vec3 vibrantColor = clamp(boostSaturation(combinedRgb, 1.24) * 1.12, 0.0, 1.0);
+    // Rich, saturated painterly color per cell
+    vec3 richColor = clamp(boostSaturation(combinedRgb, 1.24) * 1.08, 0.0, 1.0);
 
-    // Subtle tinted cell floor + crisp luminous glyph (matches rich pixel-ASCII look)
-    float cellFloor = sceneAlpha > 0.15 ? 0.24 : 0.08;
-    vec3 cellBase = mix(uBgColor, vibrantColor * cellFloor, clamp(sceneAlpha + 0.35, 0.0, 1.0));
-    vec3 asciiPixel = mix(cellBase, vibrantColor * 1.26, clamp(glyphMask, 0.0, 1.0));
+    // High-detail pixel-ASCII blend:
+    // On the bouquet, each cell carries solid shaded surface color + crisp luminous glyph texture.
+    // On the rainbow arch, glyphs stipple delicately over pure black.
+    float isBouquet = smoothstep(0.08, 0.45, sceneAlpha);
+    vec3 archPixel = mix(uBgColor, richColor * (0.28 + glyphMask * 1.15), clamp(glyphMask * 0.92 + 0.2, 0.0, 1.0));
+    vec3 bouquetPixel = mix(richColor * 0.62, min(richColor * 1.24 + vec3(0.04), vec3(1.0)), glyphMask);
+    vec3 asciiPixel = mix(archPixel, bouquetPixel, isBouquet);
 
-    // Crisp '+' specular star glints on brightest petal highlights
-    float cellSeed = hash21(cellIndex);
-    float twinklePhase = uReducedMotion > 0.5
-      ? 0.78
-      : 0.5 + 0.5 * sin(uTime * 2.2 + cellSeed * 28.0);
-    if (sceneAlpha > 0.55 && luma > 0.68 && cellSeed > 0.972 && twinklePhase > 0.62) {
-      vec2 p = abs(localUv - 0.5);
-      float crossH = smoothstep(0.11, 0.02, p.y) * smoothstep(0.49, 0.12, p.x);
-      float crossV = smoothstep(0.11, 0.02, p.x) * smoothstep(0.49, 0.12, p.y);
-      float sparkle = max(crossH, crossV) * smoothstep(0.62, 1.0, twinklePhase);
-      asciiPixel = mix(asciiPixel, vec3(1.0, 0.98, 1.0), sparkle * 0.92);
-    }
+    // Add subtle 4-point star sparkles only where the bouquet surface is bright
+    float starGlint = computeStarGlint(cellIndex, localUv, fragCoord) * smoothstep(0.25, 0.7, sceneAlpha);
+    asciiPixel = mix(asciiPixel, vec3(1.0, 0.99, 0.98), starGlint * 0.92);
 
     gl_FragColor = vec4(clamp(asciiPixel, 0.0, 1.0), 1.0);
   }
@@ -174,7 +202,7 @@ export function createAsciiShaderMaterial(
     uTime: { value: 0 },
     uScrollProgress: { value: 0 },
     uReducedMotion: { value: 0 },
-    uBgColor: { value: new THREE.Color('#050507') },
+    uBgColor: { value: new THREE.Color('#000000') },
   };
 
   return new THREE.ShaderMaterial({

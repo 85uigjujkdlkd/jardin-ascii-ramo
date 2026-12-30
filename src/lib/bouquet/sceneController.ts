@@ -64,24 +64,24 @@ export function mountAsciiBouquet(
   const scene = new THREE.Scene();
   scene.background = null;
 
-  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 45);
-  camera.position.set(0, 0.15, 10.2);
-  camera.lookAt(0, 0.02, 0);
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 45);
+  camera.position.set(0, 0.15, 9.6);
+  camera.lookAt(0, 0.0, 0);
 
-  // Sculptural 3-point lighting tuned for rich ASCII luminance separation
-  const ambientLight = new THREE.HemisphereLight('#fff6f0', '#2b364a', 1.15);
+  // Studio 3-point lighting with warm key & crisp rim to sculpt every tulip cup
+  const ambientLight = new THREE.HemisphereLight('#fff8f2', '#262b38', 1.05);
   scene.add(ambientLight);
 
-  const keyLight = new THREE.DirectionalLight('#fff4e6', 2.8);
-  keyLight.position.set(4.5, 6.8, 6.2);
+  const keyLight = new THREE.DirectionalLight('#fff5e6', 2.65);
+  keyLight.position.set(4.8, 6.2, 6.4);
   scene.add(keyLight);
 
-  const fillLight = new THREE.DirectionalLight('#ffd6e4', 1.35);
-  fillLight.position.set(-5.2, 2.4, 4.4);
+  const fillLight = new THREE.DirectionalLight('#ffdce8', 1.25);
+  fillLight.position.set(-5.0, 2.2, 4.8);
   scene.add(fillLight);
 
-  const rimLight = new THREE.DirectionalLight('#cae4ff', 1.65);
-  rimLight.position.set(-1.5, 4.8, -6.2);
+  const rimLight = new THREE.DirectionalLight('#d4ebff', 1.55);
+  rimLight.position.set(-1.8, 5.0, -6.0);
   scene.add(rimLight);
 
   // Procedural 15-tulip 3D bouquet
@@ -91,7 +91,7 @@ export function mountAsciiBouquet(
   scene.add(bouquetPivot);
 
   // Independent falling petals (InstancedMesh)
-  const fallingPetals = createFallingPetalsSystem(48);
+  const fallingPetals = createFallingPetalsSystem(32);
   scene.add(fallingPetals.mesh);
 
   // Offscreen render target + fullscreen GPU ASCII post-processing pass
@@ -106,7 +106,7 @@ export function mountAsciiBouquet(
 
   const asciiAtlas = createAsciiAtlasTexture();
   const resolutionVec = new THREE.Vector2(1, 1);
-  const cellSizeVec = new THREE.Vector2(8, 10);
+  const cellSizeVec = new THREE.Vector2(6, 7);
   const asciiMaterial = createAsciiShaderMaterial(
     asciiAtlas.texture,
     asciiAtlas.charCount,
@@ -152,14 +152,13 @@ export function mountAsciiBouquet(
   };
   motionMedia.addEventListener('change', handleMotionChange);
 
-  // Compute responsive bouquet fit, camera distance, and ASCII cell dimensions
+  // Compute responsive bouquet fit, camera distance, and fine ASCII micro-cell dimensions
   const applyLayoutMetrics = (force: boolean = false) => {
     if (destroyed) return;
 
     const width = Math.max(stageEl.clientWidth, 1);
     const height = Math.max(stageEl.clientHeight, 1);
 
-    // On coarse-pointer mobile browsers, ignore small vertical-only URL bar height shifts
     const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
     const widthDelta = Math.abs(width - stableWidth);
     const heightDelta = Math.abs(height - stableHeight);
@@ -185,19 +184,19 @@ export function mountAsciiBouquet(
     const aspect = width / height;
     if (aspect < 0.72) {
       const t = THREE.MathUtils.clamp((aspect - 0.42) / 0.3, 0, 1);
-      camera.position.z = THREE.MathUtils.lerp(13.4, 11.4, t);
-      bouquetPivot.scale.setScalar(THREE.MathUtils.lerp(0.84, 0.92, t));
+      camera.position.z = THREE.MathUtils.lerp(13.2, 11.2, t);
+      bouquetPivot.scale.setScalar(THREE.MathUtils.lerp(0.86, 0.94, t));
     } else if (aspect < 1.05) {
-      camera.position.z = 11.0;
-      bouquetPivot.scale.setScalar(0.94);
-    } else {
-      camera.position.z = 10.2;
+      camera.position.z = 10.4;
       bouquetPivot.scale.setScalar(0.96);
+    } else {
+      camera.position.z = 9.5;
+      bouquetPivot.scale.setScalar(0.98);
     }
 
-    // Responsive ASCII glyph cell size in CSS pixels
-    const cssCellW = width < 480 ? 5.2 : width < 900 ? 6.0 : 6.6;
-    const cssCellH = cssCellW * 1.24;
+    // Fine ASCII micro-cells (~3.8-4.4 CSS px) for rich painterly petal detail
+    const cssCellW = width < 480 ? 3.5 : width < 900 ? 4.0 : 4.4;
+    const cssCellH = cssCellW * 1.18;
 
     const physCellW = Math.max(4, Math.round(cssCellW * dpr));
     const physCellH = Math.max(5, Math.round(cssCellH * dpr));

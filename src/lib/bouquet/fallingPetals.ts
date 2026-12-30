@@ -26,31 +26,31 @@ export interface FallingPetalsSystem {
 }
 
 const PETAL_PALETTE = [
-  '#ffa6bc',
-  '#f78ca6',
-  '#ffc2d4',
-  '#f098b4',
-  '#f9b0c4',
-  '#e6a8d6',
+  '#ffb0c4',
+  '#ff9eb6',
+  '#ffc4d4',
+  '#f794ae',
+  '#ffb8ca',
 ];
 
 /**
- * Lightweight curved falling-petal geometry shared by all instanced particles.
+ * Delicate curved falling-petal geometry sized so each particle renders as a
+ * crisp 2-4 cell blush-pink ASCII motif (matching the reference photo).
  */
 function createFallingPetalGeometry(): THREE.BufferGeometry {
-  const segU = 4;
-  const segV = 5;
+  const segU = 3;
+  const segV = 4;
   const positions: number[] = [];
   const indices: number[] = [];
 
   for (let iv = 0; iv <= segV; iv++) {
     const v = iv / segV;
-    const width = Math.sin(v * Math.PI) * 0.11;
-    const y = (v - 0.5) * 0.18;
+    const width = Math.sin(v * Math.PI) * 0.085;
+    const y = (v - 0.5) * 0.14;
     for (let iu = 0; iu <= segU; iu++) {
       const u = (iu / segU) * 2 - 1;
       const x = u * width;
-      const z = (u * u - 0.5) * 0.03 + Math.sin(v * Math.PI) * 0.024;
+      const z = (u * u - 0.5) * 0.02 + Math.sin(v * Math.PI) * 0.018;
       positions.push(x, y, z);
     }
   }
@@ -74,16 +74,16 @@ function createFallingPetalGeometry(): THREE.BufferGeometry {
 
 /**
  * Creates a GPU-instanced falling petal particle system (THREE.InstancedMesh)
- * whose physics run continuously and independently of page scroll state.
+ * whose motion runs continuously and independently of page scroll state.
  */
-export function createFallingPetalsSystem(count: number = 48): FallingPetalsSystem {
+export function createFallingPetalsSystem(count: number = 32): FallingPetalsSystem {
   const geometry = createFallingPetalGeometry();
   const material = new THREE.MeshStandardMaterial({
     color: new THREE.Color('#ffffff'),
-    emissive: new THREE.Color('#f08ca4'),
-    emissiveIntensity: 0.65,
-    roughness: 0.4,
-    metalness: 0.02,
+    emissive: new THREE.Color('#ff9ab4'),
+    emissiveIntensity: 0.78,
+    roughness: 0.35,
+    metalness: 0.0,
     side: THREE.DoubleSide,
   });
 
@@ -104,27 +104,26 @@ export function createFallingPetalsSystem(count: number = 48): FallingPetalsSyst
 
   for (let i = 0; i < count; i++) {
     const angle = rand() * Math.PI * 2;
-    const radius = 1.45 + rand() * 2.55;
-    const baseX = Math.cos(angle) * radius * 1.25;
-    // Keep Z bounded so petals never fly awkwardly close to the camera lens
-    const baseZ = Math.sin(angle) * Math.min(radius * 0.55, 1.85);
+    const radius = 1.65 + rand() * 2.15;
+    const baseX = Math.cos(angle) * radius * 1.2;
+    const baseZ = Math.sin(angle) * Math.min(radius * 0.48, 1.5);
 
     states.push({
       baseX,
       baseZ,
       y: THREE.MathUtils.lerp(yBottom, yTop, rand()),
-      fallSpeed: 0.36 + rand() * 0.36,
-      swayAmpX: 0.22 + rand() * 0.38,
-      swayAmpZ: 0.12 + rand() * 0.22,
-      swayFreq: 0.68 + rand() * 0.85,
+      fallSpeed: 0.34 + rand() * 0.34,
+      swayAmpX: 0.22 + rand() * 0.34,
+      swayAmpZ: 0.1 + rand() * 0.18,
+      swayFreq: 0.65 + rand() * 0.85,
       phase: rand() * Math.PI * 2,
       rotX: rand() * Math.PI * 2,
       rotY: rand() * Math.PI * 2,
       rotZ: rand() * Math.PI * 2,
-      rotSpeedX: (rand() - 0.5) * 1.8,
-      rotSpeedY: (rand() - 0.5) * 1.5,
-      rotSpeedZ: (rand() - 0.5) * 1.6,
-      scale: 0.55 + rand() * 0.42,
+      rotSpeedX: (rand() - 0.5) * 1.9,
+      rotSpeedY: (rand() - 0.5) * 1.6,
+      rotSpeedZ: (rand() - 0.5) * 1.7,
+      scale: 0.68 + rand() * 0.44,
     });
 
     color.set(PETAL_PALETTE[i % PETAL_PALETTE.length]);
@@ -163,7 +162,7 @@ export function createFallingPetalsSystem(count: number = 48): FallingPetalsSyst
       const bottomFade = THREE.MathUtils.smoothstep(p.y - yBottom, 0, 0.7);
       const edgeScale = p.scale * topFade * bottomFade;
 
-      if (p.y > -2.8 && p.y < 2.8 && Math.abs(x) < 4.2) {
+      if (p.y > -2.8 && p.y < 2.8 && Math.abs(x) < 4.0) {
         inFrame++;
       }
 

@@ -8,11 +8,9 @@ interface Props {
 }
 
 const {
-  title = 'Jardín ASCII — Ramo de Tulipanes',
-  description = 'Estudio botánico interactivo en caracteres ASCII a color con rotación vinculada al desplazamiento y caída continua de pétalos.',
+  title = 'Ramo ASCII',
+  description = 'Ramo interactivo de tulipanes en arte ASCII a color con rotación vinculada al desplazamiento y caída continua de pétalos.',
 } = Astro.props;
-
-const currentPath = Astro.url.pathname;
 ---
 
 <!doctype html>
@@ -21,23 +19,12 @@ const currentPath = Astro.url.pathname;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#050507" />
+    <meta name="theme-color" content="#000000" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
     <ClientRouter />
   </head>
   <body>
-    <header class="site-header">
-      <a href="/" class="brand-mark">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <span>Jardín ASCII</span>
-      </a>
-      <nav class="site-nav" aria-label="Navegación principal">
-        <a href="/" aria-current={currentPath === '/' ? 'page' : undefined}>Ramo</a>
-        <a href="/archivo" aria-current={currentPath === '/archivo' ? 'page' : undefined}>Archivo</a>
-      </nav>
-    </header>
-
     <main>
       <slot />
     </main>

@@ -12,7 +12,7 @@ const { id = 'ramo-ascii', trackHeightVh = 300 } = Astro.props;
   class="bouquet-track"
   style={`--track-vh: ${trackHeightVh};`}
   data-bouquet-track
-  aria-label="Ramo interactivo de quince tulipanes en arte ASCII a color que rota al desplazarse"
+  aria-label="Ramo interactivo de quince tulipanes en arte ASCII a color"
 >
   <div class="bouquet-sticky" data-bouquet-stage>
     <canvas
@@ -21,56 +21,14 @@ const { id = 'ramo-ascii', trackHeightVh = 300 } = Astro.props;
       aria-hidden="true"
     ></canvas>
 
-    <div class="bouquet-loader" data-bouquet-loader role="status" aria-live="polite">
-      <span class="loader-glyph" aria-hidden="true">*</span>
-      <span class="loader-text">Preparando el ramo…</span>
-    </div>
-
     <div class="bouquet-fallback" data-bouquet-fallback hidden>
       <p>No fue posible iniciar la vista interactiva en este dispositivo.</p>
     </div>
 
-    <!-- Subtle top-right live telemetry inspired by terminal art studies -->
-    <div class="hud-top-right" aria-hidden="true">
-      <span class="hud-rec-dot"></span>
-      <span data-hud-time>t 00.00s</span>
-      <span class="hud-sep">·</span>
-      <span data-hud-angle>000°</span>
-    </div>
-
-    <!-- Minimal vertical rotation rail -->
-    <div class="hud-rail" aria-hidden="true">
-      <div class="hud-rail-track">
-        <div class="hud-rail-fill" data-hud-progress></div>
-      </div>
-      <span class="hud-rail-label">360°</span>
-    </div>
-
-    <!-- Bottom-left botanical composition readout -->
-    <div class="hud-bottom-left" aria-hidden="true">
-      <div class="hud-signature">@jardin.ascii</div>
-      <div class="hud-metrics">
-        <span>tulipanes <strong data-hud-tulips>15/15</strong></span>
-        <span>pétalos <strong data-hud-petals>90</strong></span>
-        <span>cayendo <strong data-hud-falling>0</strong></span>
-      </div>
-      <div class="hud-letters">
-        caracteres <strong data-hud-letters>—</strong>
-        <span class="hud-reduced" data-hud-reduced hidden>· movimiento reducido</span>
-      </div>
-    </div>
-
-    <!-- Subtle scroll hint that gently fades once scrolling begins -->
-    <div class="hud-scroll-hint" data-hud-hint aria-hidden="true">
-      <span>Desplaza para girar</span>
-      <span class="hint-arrow">↓</span>
-    </div>
-
     <p class="sr-only">
       Ramo floral de quince tulipanes envuelto en papel translúcido con lazo rosa,
-      renderizado en caracteres ASCII a color. Al desplazar la página hacia abajo o
-      hacia arriba el ramo gira suavemente sobre su eje vertical de 0 a 360 grados,
-      mientras pétalos rosados caen de manera continua.
+      renderizado en caracteres ASCII a color. Al desplazar la página el ramo gira
+      suavemente sobre su eje vertical de 0 a 360 grados mientras caen pétalos rosados.
     </p>
   </div>
 </section>
@@ -81,8 +39,7 @@ const { id = 'ramo-ascii', trackHeightVh = 300 } = Astro.props;
     width: 100%;
     height: calc(var(--track-vh, 300) * 1vh);
     height: calc(var(--track-vh, 300) * 1svh);
-    background-color: var(--bg);
-    z-index: 1;
+    background-color: #000000;
   }
 
   .bouquet-sticky {
@@ -92,11 +49,10 @@ const { id = 'ramo-ascii', trackHeightVh = 300 } = Astro.props;
     height: 100vh;
     height: 100svh;
     overflow: hidden;
-    background-color: var(--bg);
+    background-color: #000000;
     display: flex;
     align-items: center;
     justify-content: center;
-    isolation: isolate;
   }
 
   .bouquet-canvas {
@@ -104,52 +60,11 @@ const { id = 'ramo-ascii', trackHeightVh = 300 } = Astro.props;
     width: 100%;
     height: 100%;
     opacity: 0;
-    transition: opacity 720ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 640ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .bouquet-canvas.is-ready {
     opacity: 1;
-  }
-
-  .bouquet-loader {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
-    letter-spacing: 0.08em;
-    color: var(--text-muted);
-    background-color: var(--bg);
-    transition: opacity 520ms ease, visibility 520ms ease;
-    pointer-events: none;
-    z-index: 5;
-  }
-
-  .bouquet-loader.is-hidden {
-    opacity: 0;
-    visibility: hidden;
-  }
-
-  .loader-glyph {
-    font-size: 1.5rem;
-    color: var(--rose);
-    animation: gentle-pulse 1.6s ease-in-out infinite;
-  }
-
-  @keyframes gentle-pulse {
-    0%,
-    100% {
-      opacity: 0.4;
-      transform: scale(0.92);
-    }
-    50% {
-      opacity: 1;
-      transform: scale(1.08);
-    }
   }
 
   .bouquet-fallback {
@@ -159,167 +74,13 @@ const { id = 'ramo-ascii', trackHeightVh = 300 } = Astro.props;
     place-items: center;
     padding: 2rem;
     text-align: center;
-    font-family: var(--font-mono);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.88rem;
-    color: var(--text-muted);
-    z-index: 6;
+    color: #9b95a0;
   }
 
   .bouquet-fallback[hidden] {
     display: none;
-  }
-
-  /* Minimal telemetry overlays */
-  .hud-top-right {
-    position: absolute;
-    top: max(4.35rem, env(safe-area-inset-top, 0px) + 3.6rem);
-    right: clamp(1.1rem, 4vw, 3rem);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    letter-spacing: 0.05em;
-    color: rgba(243, 239, 242, 0.72);
-    pointer-events: none;
-    z-index: 4;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .hud-rec-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--rose);
-    box-shadow: 0 0 8px rgba(235, 115, 136, 0.8);
-  }
-
-  .hud-sep {
-    color: var(--text-dim);
-  }
-
-  .hud-rail {
-    position: absolute;
-    right: clamp(1.1rem, 4vw, 3rem);
-    top: 50%;
-    transform: translateY(-50%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.6rem;
-    pointer-events: none;
-    z-index: 4;
-  }
-
-  .hud-rail-track {
-    width: 2px;
-    height: min(140px, 22svh);
-    background: rgba(255, 255, 255, 0.12);
-    border-radius: 999px;
-    overflow: hidden;
-  }
-
-  .hud-rail-fill {
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(180deg, var(--rose) 0%, var(--gold) 55%, var(--lavender) 100%);
-    transform-origin: top center;
-    transform: scaleY(0);
-    will-change: transform;
-  }
-
-  .hud-rail-label {
-    font-family: var(--font-mono);
-    font-size: 0.64rem;
-    letter-spacing: 0.06em;
-    color: var(--text-dim);
-  }
-
-  .hud-bottom-left {
-    position: absolute;
-    left: clamp(1.1rem, 4vw, 3rem);
-    bottom: max(1.4rem, env(safe-area-inset-bottom, 0px) + 1.1rem);
-    display: flex;
-    flex-direction: column;
-    gap: 0.28rem;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    line-height: 1.45;
-    color: rgba(243, 239, 242, 0.62);
-    pointer-events: none;
-    z-index: 4;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .hud-signature {
-    color: rgba(243, 239, 242, 0.82);
-    letter-spacing: 0.04em;
-  }
-
-  .hud-metrics {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem 1.05rem;
-  }
-
-  .hud-metrics strong,
-  .hud-letters strong {
-    font-weight: 500;
-    color: rgba(243, 239, 242, 0.9);
-  }
-
-  .hud-reduced {
-    color: var(--gold);
-  }
-
-  .hud-scroll-hint {
-    position: absolute;
-    right: clamp(1.1rem, 4vw, 3rem);
-    bottom: max(1.4rem, env(safe-area-inset-bottom, 0px) + 1.1rem);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.06em;
-    color: var(--text-muted);
-    transition: opacity 400ms ease;
-    pointer-events: none;
-    z-index: 4;
-  }
-
-  .hud-scroll-hint.is-faded {
-    opacity: 0;
-  }
-
-  .hint-arrow {
-    color: var(--rose);
-    animation: nudge-down 2.2s ease-in-out infinite;
-  }
-
-  @keyframes nudge-down {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(3px);
-    }
-  }
-
-  @media (max-width: 640px) {
-    .hud-rail {
-      display: none;
-    }
-
-    .hud-scroll-hint {
-      display: none;
-    }
-
-    .hud-bottom-left {
-      font-size: 0.67rem;
-      right: 1.1rem;
-    }
   }
 </style>
 
@@ -345,18 +106,7 @@ const { id = 'ramo-ascii', trackHeightVh = 300 } = Astro.props;
     tracks.forEach((trackEl) => {
       const stageEl = trackEl.querySelector<HTMLElement>('[data-bouquet-stage]');
       const canvas = trackEl.querySelector<HTMLCanvasElement>('[data-bouquet-canvas]');
-      const loader = trackEl.querySelector<HTMLElement>('[data-bouquet-loader]');
       const fallback = trackEl.querySelector<HTMLElement>('[data-bouquet-fallback]');
-
-      const timeEl = trackEl.querySelector<HTMLElement>('[data-hud-time]');
-      const angleEl = trackEl.querySelector<HTMLElement>('[data-hud-angle]');
-      const progressEl = trackEl.querySelector<HTMLElement>('[data-hud-progress]');
-      const tulipsEl = trackEl.querySelector<HTMLElement>('[data-hud-tulips]');
-      const petalsEl = trackEl.querySelector<HTMLElement>('[data-hud-petals]');
-      const fallingEl = trackEl.querySelector<HTMLElement>('[data-hud-falling]');
-      const lettersEl = trackEl.querySelector<HTMLElement>('[data-hud-letters]');
-      const reducedEl = trackEl.querySelector<HTMLElement>('[data-hud-reduced]');
-      const hintEl = trackEl.querySelector<HTMLElement>('[data-hud-hint]');
 
       if (!stageEl || !canvas) return;
 
@@ -366,40 +116,9 @@ const { id = 'ramo-ascii', trackHeightVh = 300 } = Astro.props;
         canvas,
         onReady: () => {
           canvas.classList.add('is-ready');
-          loader?.classList.add('is-hidden');
         },
         onError: () => {
-          loader?.classList.add('is-hidden');
           if (fallback) fallback.hidden = false;
-        },
-        onTelemetry: (data) => {
-          if (timeEl) {
-            timeEl.textContent = `t ${data.elapsedSec.toFixed(2).padStart(5, '0')}s`;
-          }
-          if (angleEl) {
-            angleEl.textContent = `${String(data.angleDeg).padStart(3, '0')}°`;
-          }
-          if (progressEl) {
-            progressEl.style.transform = `scaleY(${data.progress.toFixed(4)})`;
-          }
-          if (tulipsEl) {
-            tulipsEl.textContent = `${data.tulipCount}/${data.tulipCount}`;
-          }
-          if (petalsEl) {
-            petalsEl.textContent = String(data.petalCount);
-          }
-          if (fallingEl) {
-            fallingEl.textContent = String(data.fallingCount);
-          }
-          if (lettersEl) {
-            lettersEl.textContent = data.letterCount.toLocaleString('es-ES');
-          }
-          if (reducedEl) {
-            reducedEl.hidden = !data.reducedMotion;
-          }
-          if (hintEl) {
-            hintEl.classList.toggle('is-faded', data.progress > 0.08);
-          }
         },
       });
 
@@ -407,7 +126,6 @@ const { id = 'ramo-ascii', trackHeightVh = 300 } = Astro.props;
     });
   }
 
-  // Compatible with both standard page load and Astro ClientRouter page transitions
   document.addEventListener('astro:page-load', initBouquetSections);
   document.addEventListener('astro:before-swap', teardownAll);
   window.addEventListener('pagehide', teardownAll);

@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 
 /**
- * Character ramp ordered strictly by visual ink density (dark -> bright).
- * Index 0 is an empty space for pure dark background cells.
+ * 16-level ASCII character ramp ordered strictly by ink coverage (dark -> bright).
+ * Crafted for high-detail micro-cell ASCII rendering where glyphs stay crisp even at 4px.
  */
-export const ASCII_RAMP = ' .,:;-=+*#%@';
+export const ASCII_RAMP = ' .,:;i1tfLCG08#@';
 
 export interface AsciiAtlas {
   texture: THREE.CanvasTexture;
@@ -13,7 +13,7 @@ export interface AsciiAtlas {
 }
 
 /**
- * Generates a single-row sprite sheet (atlas) of crisp monospace ASCII glyphs
+ * Generates a single-row sprite sheet (atlas) of crisp bold monospace ASCII glyphs
  * rendered onto an offscreen 2D canvas and uploaded as a GPU texture.
  */
 export function createAsciiAtlasTexture(ramp: string = ASCII_RAMP): AsciiAtlas {
@@ -37,13 +37,13 @@ export function createAsciiAtlasTexture(ramp: string = ASCII_RAMP): AsciiAtlas {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.font =
-    '700 48px "JetBrains Mono", "Fira Code", "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace';
+    '800 54px "JetBrains Mono", "Fira Code", "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace';
 
   for (let i = 0; i < charCount; i++) {
     const ch = ramp[i];
     if (ch === ' ') continue;
     const x = i * cellPx + cellPx * 0.5;
-    const y = cellPx * 0.54;
+    const y = cellPx * 0.53;
     ctx.fillText(ch, x, y);
   }
 
